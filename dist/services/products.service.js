@@ -1,6 +1,15 @@
 import pool from '../database/pool.js';
-export async function getAllProducts() {
-    return await pool.query('SELECT id, name, description, price, stock FROM products');
+export async function getProductsCount() {
+    return await pool.query('SELECT COUNT(*) FROM products');
+}
+export async function getAllProducts(limit, offset) {
+    return await pool.query(`
+      SELECT id, name, description, price, stock
+      FROM products
+      ORDER BY id ASC
+      LIMIT $1
+      OFFSET $2
+    `, [limit, offset]);
 }
 export async function getProductById(id) {
     return await pool.query('SELECT id, name, description, price, stock FROM products WHERE id = $1', [id]);

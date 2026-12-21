@@ -2,9 +2,20 @@ import pool from '../database/pool.js'
 import type { Product, ProductRow } from '../models/product.model.js'
 import type { ProductPatch } from '../schemas/products.schema.js'
 
-export async function getAllProducts() {
+export async function getProductsCount() {
+  return await pool.query('SELECT COUNT(*) FROM products')
+}
+
+export async function getAllProducts(limit: number, offset: number) {
   return await pool.query<ProductRow>(
-    'SELECT id, name, description, price, stock FROM products',
+    `
+      SELECT id, name, description, price, stock
+      FROM products
+      ORDER BY id ASC
+      LIMIT $1
+      OFFSET $2
+    `,
+    [limit, offset],
   )
 }
 

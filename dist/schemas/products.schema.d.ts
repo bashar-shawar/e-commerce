@@ -1,4 +1,6 @@
 import { z } from 'zod';
+export declare const pageSchema: z.ZodPreprocess<z.ZodPipe<z.ZodString, z.ZodTransform<number, string>>, unknown>;
+export declare const limitSchema: z.ZodPreprocess<z.ZodPipe<z.ZodString, z.ZodTransform<number, string>>, unknown>;
 export declare const productIdSchema: z.ZodPipe<z.ZodString, z.ZodTransform<number, string>>;
 export declare const createNewProductSchema: z.ZodObject<{
     name: z.ZodString;

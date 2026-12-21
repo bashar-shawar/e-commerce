@@ -1,4 +1,12 @@
 import { z } from 'zod';
+const positiveIntegerQueryValue = (defaultValue, maxValue) => z.preprocess((value) => (value === undefined ? String(defaultValue) : value), z
+    .string()
+    .regex(/^[1-9]\d*$/, 'Must be a positive integer')
+    .transform(Number)
+    .refine(Number.isSafeInteger, 'Value is too large')
+    .refine((value) => maxValue === undefined || value <= maxValue, `Value must be less than or equal to ${maxValue}`));
+export const pageSchema = positiveIntegerQueryValue(1);
+export const limitSchema = positiveIntegerQueryValue(10, 1000);
 // Accept only positive decimal integer IDs (for example: "12").
 // Rejects values such as "1.0", "1e2", "0", and negative IDs.
 export const productIdSchema = z

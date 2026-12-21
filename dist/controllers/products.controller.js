@@ -1,9 +1,36 @@
 import * as productSchemas from '../schemas/products.schema.js';
 import * as productsService from '../services/products.service.js';
 import { AppError } from '../errors/app-error.js';
-export async function getAllProducts(_req, res) {
-    const products = await productsService.getAllProducts();
-    return res.status(200).json({ success: true, data: products.rows });
+export async function getAllProducts(req, res) {
+    const pageParseResult = productSchemas.pageSchema.safeParse(req.query.page);
+    if (!pageParseResult.success) {
+        throw new AppError(400, 'INVALID_PAGE', 'Invalid page');
+    }
+    const limitParseResult = productSchemas.limitSchema.safeParse(req.query.limit);
+    if (!limitParseResult.success) {
+        throw new AppError(400, 'INVALID_LIMIT', 'Invalid limit');
+    }
+    const page = pageParseResult.data;
+    const limit = limitParseResult.data;
+    const offset = (page - 1) * limit;
+    if (!Number.isSafeInteger(offset)) {
+        throw new AppError(400, 'INVALID_PAGE', 'Page is too large');
+    }
+    const products = await productsService.getAllProducts(limit, offset);
+    const productsCountResult = await productsService.getProductsCount();
+    const productsCount = Number(productsCountResult.rows[0].count);
+    const totalPages = Math.ceil(productsCount / limit);
+    const pagination = {
+        currentPage: page,
+        limit: limit,
+        totalItems: productsCount,
+        totalPages: totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+    };
+    return res
+        .status(200)
+        .json({ success: true, data: products.rows, pagination: pagination });
 }
 export async function getProductById(req, res) {
     const idResult = productSchemas.productIdSchema.safeParse(req.params.id);
