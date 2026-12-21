@@ -1,0 +1,17 @@
+import express from 'express'
+import productsRoutes from './routes/products.routes.js'
+import { errorHandler } from './middlewares/error-handler.js'
+
+const app = express()
+
+app.use(express.json())
+
+app.get('/health', (_req, res) => {
+  res.status(200).json({ status: 'ok' })
+})
+
+app.use('/api/products', productsRoutes)
+
+app.use(errorHandler)
+
+export default app
