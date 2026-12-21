@@ -1,16 +1,6 @@
 # E-commerce API
 
-A learning project for building an e-commerce REST API with Node.js, Express, TypeScript, PostgreSQL, and Zod. The project currently provides product management endpoints, request validation, parameterized database queries, and centralized error responses.
-
-## Current features
-
-- List all products and retrieve one product by ID.
-- Create, fully replace, partially update, and delete products.
-- Validate request bodies and product IDs with Zod.
-- Use a shared error handler for application errors, malformed JSON, and unexpected server errors.
-- Define database tables and constraints in PostgreSQL.
-
-The current HTTP API covers products. Although the database schema also defines users, carts, and orders, endpoints for those resources have not been added yet.
+A learning project for building an e-commerce REST API with Node.js, Express, TypeScript, PostgreSQL, and Zod.
 
 ## Requirements
 
@@ -44,13 +34,9 @@ The server initializes the database schema during startup. The SQL schema is in 
 
 ## Development
 
-The current scripts compile TypeScript to `dist` and watch the generated JavaScript. First build once:
+The current scripts compile TypeScript to `dist` and watch the generated JavaScript.
 
-```bash
-npm run build
-```
-
-Then use two terminals:
+To build and run open two terminals:
 
 ```bash
 npm run build:dev
@@ -65,6 +51,22 @@ npm run dev:server
 Base URL: `http://localhost:3000`
 
 JSON request bodies must use the `Content-Type: application/json` header. Product IDs must be positive decimal integers.
+
+### Register a user
+
+`POST /api/auth/register`
+
+Send a name, valid email, and password (6–32 characters):
+
+```json
+{
+  "name": "Alex Smith",
+  "email": "alex@example.com",
+  "password": "secret123"
+}
+```
+
+Returns `201 Created` with the user and a JWT token. A duplicate email returns `409 EMAIL_ALREADY_EXISTS`.
 
 ### Health check
 
@@ -183,6 +185,7 @@ Common error codes include:
 - `INVALID_PRODUCT_ID` — the ID is not a positive integer.
 - `VALIDATION_ERROR` — request fields failed validation; `details` contains field-level issues.
 - `PRODUCT_NOT_FOUND` — no product exists with the given ID.
+- `EMAIL_ALREADY_EXISTS` — an account with this email already exists.
 - `INVALID_JSON` — the request body is malformed JSON.
 - `INTERNAL_ERROR` — an unexpected server error occurred.
 
@@ -202,12 +205,3 @@ src/
   app.ts        Express application setup
   server.ts     Database initialization and server startup
 ```
-
-## Available scripts
-
-| Script | Purpose |
-| --- | --- |
-| `npm run build` | Compile TypeScript into `dist` |
-| `npm start` | Start the compiled server |
-| `npm run build:dev` | Watch and compile TypeScript changes |
-| `npm run dev:server` | Watch and restart the compiled server |

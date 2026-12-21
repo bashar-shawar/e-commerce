@@ -7,7 +7,6 @@ CREATE TABLE IF NOT EXISTS users (
 
   CONSTRAINT pk_users PRIMARY KEY (id),
   CONSTRAINT uq_users_email UNIQUE (email)
-
 );
 
 CREATE TABLE IF NOT EXISTS products (
