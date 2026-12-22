@@ -264,6 +264,18 @@ Requires a valid JWT. The `id` path parameter is the cart item's ID, and the req
 
 Returns `200 OK` with the updated cart item. If the item does not exist in the authenticated user's cart, returns `404 CART_ITEM_NOT_FOUND` (including when the ID belongs to another user's cart).
 
+### Remove an item from the current user's cart
+
+`DELETE /api/cart/items/:id`
+
+Requires a valid JWT. The `id` path parameter is the cart item's ID. Returns `204 No Content` when the item is removed. If the item is not in the authenticated user's cart, returns `404 CART_ITEM_NOT_FOUND` (including when the ID belongs to another user's cart).
+
+### Clear the current user's cart
+
+`DELETE /api/cart`
+
+Requires a valid JWT. Removes all items from the authenticated user's cart and returns `204 No Content`. The response is also `204` if the cart was already empty.
+
 ## Error responses
 
 Application errors use this shape:
