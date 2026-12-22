@@ -215,6 +215,55 @@ Returns `200 OK` with the updated product in `data`, or `404 PRODUCT_NOT_FOUND` 
 
 Returns `204 No Content` when the product is deleted, or `404 PRODUCT_NOT_FOUND` if the ID does not exist. A successful response has no JSON body.
 
+### Get the current user's cart
+
+`GET /api/cart`
+
+Requires a valid JWT in the `Authorization: Bearer <jwt-token>` header. Returns `200 OK` with the authenticated user's cart items. An empty cart is returned as an empty array.
+
+```json
+{
+  "success": true,
+  "cart": [
+    {
+      "productId": 1,
+      "productName": "Apple",
+      "price": "2.50",
+      "quantity": 2
+    }
+  ]
+}
+```
+
+### Add an item to the current user's cart
+
+`POST /api/cart/items`
+
+Requires a valid JWT. Send a positive integer `productId` and `quantity`:
+
+```json
+{
+  "productId": 1,
+  "quantity": 2
+}
+```
+
+Returns `201 Created` with the new cart item. Adding a product already present in the cart returns `409 ITEM_ALREADY_IN_THE_CART`; an unknown product returns `404 PRODUCT_NOT_FOUND`. Adding an item does not reserve or validate stock; stock should be checked when placing an order.
+
+### Change a cart item's quantity
+
+`PATCH /api/cart/items/:id`
+
+Requires a valid JWT. The `id` path parameter is the cart item's ID, and the request body contains a positive integer `quantity`:
+
+```json
+{
+  "quantity": 3
+}
+```
+
+Returns `200 OK` with the updated cart item. If the item does not exist in the authenticated user's cart, returns `404 CART_ITEM_NOT_FOUND` (including when the ID belongs to another user's cart).
+
 ## Error responses
 
 Application errors use this shape:
@@ -241,6 +290,8 @@ Common error codes include:
 - `VALIDATION_ERROR` — request fields failed validation; `details` contains field-level issues.
 - `PRODUCT_NOT_FOUND` — no product exists with the given ID.
 - `EMAIL_ALREADY_EXISTS` — an account with this email already exists.
+- `ITEM_ALREADY_IN_THE_CART` — the product is already in the user's cart.
+- `CART_ITEM_NOT_FOUND` — the cart item is not in the authenticated user's cart.
 - `INVALID_JSON` — the request body is malformed JSON.
 - `INTERNAL_ERROR` — an unexpected server error occurred.
 

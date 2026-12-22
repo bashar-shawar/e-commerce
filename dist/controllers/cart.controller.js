@@ -26,4 +26,25 @@ export async function addItemToCart(req, res) {
     const queryResult = await cartService.addItemToCart(userId, productId, quantity);
     return res.status(201).json({ success: true, item: queryResult.rows[0] });
 }
+export async function editItemQuantity(req, res) {
+    const userId = req.userId;
+    if (userId === undefined) {
+        throw new AppError(401, 'UNAUTHORIZED', 'Authentication is required');
+    }
+    const cartItemIdParseResult = cartSchema.cartItemIdSchema.safeParse(req.params.id);
+    if (!cartItemIdParseResult.success) {
+        throw new AppError(400, 'INVALID_CART_ITEM_ID', 'Invalid cart item ID');
+    }
+    const cartItemId = cartItemIdParseResult.data;
+    const quantityParseResult = cartSchema.quantitySchema.safeParse(req.body.quantity);
+    if (!quantityParseResult.success) {
+        throw new AppError(400, 'INVALID_QUANTITY', 'Invalid quantity');
+    }
+    const quantity = quantityParseResult.data;
+    const queryResult = await cartService.editItemQuantity(userId, cartItemId, quantity);
+    if (queryResult.rowCount === 0) {
+        throw new AppError(404, 'CART_ITEM_NOT_FOUND', 'Cart item not found');
+    }
+    return res.status(200).json({ success: true, item: queryResult.rows[0] });
+}
 //# sourceMappingURL=cart.controller.js.map

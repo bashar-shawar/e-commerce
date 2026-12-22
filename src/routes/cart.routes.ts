@@ -6,5 +6,6 @@ const router = express.Router()
 
 router.get('/', authenticateJWT, cartController.getUserShoppingCart)
 router.post('/items', authenticateJWT, cartController.addItemToCart)
+router.patch('/items/:id', authenticateJWT, cartController.editItemQuantity)
 
 export default router

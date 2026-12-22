@@ -11,3 +11,13 @@ export const addItemToCartSchema = z.object({
     .int('Quantity is too large')
     .min(1, 'Quantity must be a positive integer'),
 })
+
+export const cartItemIdSchema = z.coerce
+  .number()
+  .int('Cart item ID ts too large')
+  .min(1, 'CartItem ID must be a positive integer')
+
+export const quantitySchema = z
+  .number()
+  .int('Quantity is too large')
+  .min(1, 'Quantity must be a positive integer')

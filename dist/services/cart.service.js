@@ -37,4 +37,12 @@ export async function addItemToCart(userId, productId, quantity) {
         throw error;
     }
 }
+export async function editItemQuantity(userId, cartItemId, newQuantity) {
+    return await pool.query(`
+    UPDATE cart_items
+    SET quantity = $1
+    WHERE user_id = $2 AND id = $3
+    RETURNING id, user_id, product_id, quantity
+    `, [newQuantity, userId, cartItemId]);
+}
 //# sourceMappingURL=cart.service.js.map
