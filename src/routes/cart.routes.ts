@@ -1,0 +1,9 @@
+import express from 'express'
+import { authenticateJWT } from '../middlewares/authenticateJWT.js'
+import * as cartController from '../controllers/cart.controller.js'
+
+const router = express.Router()
+
+router.get('/', authenticateJWT, cartController.getUserShoppingCart)
+
+export default router
