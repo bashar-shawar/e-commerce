@@ -48,4 +48,7 @@ export async function editItemQuantity(userId, cartItemId, newQuantity) {
 export async function deleteCartItem(userId, cartItemId) {
     return await pool.query('DELETE FROM cart_items WHERE user_id = $1 AND id = $2', [userId, cartItemId]);
 }
+export async function deleteAllCartItems(userId) {
+    return await pool.query('DELETE FROM cart_items WHERE user_id = $1', [userId]);
+}
 //# sourceMappingURL=cart.service.js.map

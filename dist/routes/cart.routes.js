@@ -6,5 +6,6 @@ router.get('/', authenticateJWT, cartController.getUserShoppingCart);
 router.post('/items', authenticateJWT, cartController.addItemToCart);
 router.patch('/items/:id', authenticateJWT, cartController.editItemQuantity);
 router.delete('/items/:id', authenticateJWT, cartController.deleteCartItem);
+router.delete('/', authenticateJWT, cartController.deleteAllCartItems);
 export default router;
 //# sourceMappingURL=cart.routes.js.map

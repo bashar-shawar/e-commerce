@@ -63,4 +63,12 @@ export async function deleteCartItem(req, res) {
     }
     return res.status(204).end();
 }
+export async function deleteAllCartItems(req, res) {
+    const userId = req.userId;
+    if (userId === undefined) {
+        throw new AppError(401, 'UNAUTHORIZED', 'Authentication is required');
+    }
+    await cartService.deleteAllCartItems(userId);
+    return res.status(204).end();
+}
 //# sourceMappingURL=cart.controller.js.map

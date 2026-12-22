@@ -114,3 +114,15 @@ export async function deleteCartItem(req: Request, res: Response) {
 
   return res.status(204).end()
 }
+
+export async function deleteAllCartItems(req: Request, res: Response) {
+  const userId = req.userId
+
+  if (userId === undefined) {
+    throw new AppError(401, 'UNAUTHORIZED', 'Authentication is required')
+  }
+
+  await cartService.deleteAllCartItems(userId)
+
+  return res.status(204).end()
+}
