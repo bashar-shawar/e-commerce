@@ -1,4 +1,5 @@
 import pool from '../database/pool.js';
+import { AppError } from '../errors/app-error.js';
 export async function getUserShoppingCart(userId) {
     return await pool.query(`
     SELECT ci.product_id AS productId, p.name AS productName, p.price, ci.quantity
@@ -7,5 +8,33 @@ export async function getUserShoppingCart(userId) {
     WHERE ci.user_id = $1
     ORDER BY ci.product_id
     `, [userId]);
+}
+export async function addItemToCart(userId, productId, quantity) {
+    try {
+        return await pool.query(`
+      INSERT INTO cart_items (user_id, product_id, quantity)
+      VALUES ($1, $2, $3)
+      RETURNING id, user_id, product_id, quantity
+      `, [userId, productId, quantity]);
+    }
+    catch (error) {
+        if (typeof error === 'object' &&
+            error !== null &&
+            'code' in error &&
+            error.code === '23505' &&
+            'constraint' in error &&
+            error.constraint === 'uq_cart_items_user_id_product_id') {
+            throw new AppError(409, 'ITEM_ALREADY_IN_THE_CART', 'The item you want to add already exists in the cart');
+        }
+        if (typeof error === 'object' &&
+            error !== null &&
+            'code' in error &&
+            error.code === '23503' &&
+            'constraint' in error &&
+            error.constraint === 'fk_cart_items_products') {
+            throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Product not found');
+        }
+        throw error;
+    }
 }
 //# sourceMappingURL=cart.service.js.map
