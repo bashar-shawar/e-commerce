@@ -47,4 +47,20 @@ export async function editItemQuantity(req, res) {
     }
     return res.status(200).json({ success: true, item: queryResult.rows[0] });
 }
+export async function deleteCartItem(req, res) {
+    const userId = req.userId;
+    if (userId === undefined) {
+        throw new AppError(401, 'UNAUTHORIZED', 'Authentication is required');
+    }
+    const cartItemIdParseResult = cartSchema.cartItemIdSchema.safeParse(req.params.id);
+    if (!cartItemIdParseResult.success) {
+        throw new AppError(400, 'INVALID_CART_ITEM_ID', 'Invalid cart item ID');
+    }
+    const cartItemId = cartItemIdParseResult.data;
+    const queryResult = await cartService.deleteCartItem(userId, cartItemId);
+    if (queryResult.rowCount === 0) {
+        throw new AppError(404, 'CART_ITEM_NOT_FOUND', 'Cart item not found');
+    }
+    return res.status(204).end();
+}
 //# sourceMappingURL=cart.controller.js.map

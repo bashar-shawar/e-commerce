@@ -45,4 +45,7 @@ export async function editItemQuantity(userId, cartItemId, newQuantity) {
     RETURNING id, user_id, product_id, quantity
     `, [newQuantity, userId, cartItemId]);
 }
+export async function deleteCartItem(userId, cartItemId) {
+    return await pool.query('DELETE FROM cart_items WHERE user_id = $1 AND id = $2', [userId, cartItemId]);
+}
 //# sourceMappingURL=cart.service.js.map

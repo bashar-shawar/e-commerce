@@ -14,7 +14,7 @@ export const addItemToCartSchema = z.object({
 
 export const cartItemIdSchema = z.coerce
   .number()
-  .int('Cart item ID ts too large')
+  .int('Cart item ID is too large')
   .min(1, 'CartItem ID must be a positive integer')
 
 export const quantitySchema = z

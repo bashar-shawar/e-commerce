@@ -75,3 +75,10 @@ export async function editItemQuantity(
     [newQuantity, userId, cartItemId],
   )
 }
+
+export async function deleteCartItem(userId: number, cartItemId: number) {
+  return await pool.query(
+    'DELETE FROM cart_items WHERE user_id = $1 AND id = $2',
+    [userId, cartItemId],
+  )
+}
