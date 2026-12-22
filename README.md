@@ -68,6 +68,61 @@ Send a name, valid email, and password (6–32 characters):
 
 Returns `201 Created` with the user and a JWT token. A duplicate email returns `409 EMAIL_ALREADY_EXISTS`.
 
+### Log in
+
+`POST /api/auth/login`
+
+Send the email and password used when registering:
+
+```json
+{
+  "email": "alex@example.com",
+  "password": "secret123"
+}
+```
+
+Returns `200 OK` with the user and a JWT token:
+
+```json
+{
+  "success": true,
+  "user": {
+    "id": 1,
+    "name": "Alex Smith",
+    "email": "alex@example.com"
+  },
+  "token": "<jwt-token>"
+}
+```
+
+Invalid email or password returns `401 UNAUTHORIZED_USER`.
+
+### Get the current user
+
+`GET /api/auth/me`
+
+This endpoint requires a valid JWT. Send it in the `Authorization` header using the Bearer scheme:
+
+```http
+Authorization: Bearer <jwt-token>
+```
+
+Returns `200 OK` with the authenticated user's public information:
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "name": "Alex Smith",
+    "email": "alex@example.com",
+    "created_at": "2026-12-22T10:00:00.000Z"
+  }
+}
+```
+
+A missing, invalid, or expired token returns `401`. If the token is valid but its user no longer exists, the endpoint returns `404 USER_NOT_FOUND`.
+
 ### Health check
 
 `GET /health`

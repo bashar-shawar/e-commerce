@@ -49,4 +49,7 @@ export async function loginUser(email, password) {
     };
     return { userDataWithoutPassword, accessToken };
 }
+export async function getUser(userId) {
+    return pool.query('SELECT id, name, email, created_at FROM users WHERE id = $1', [userId]);
+}
 //# sourceMappingURL=auth.service.js.map

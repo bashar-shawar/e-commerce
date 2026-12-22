@@ -61,3 +61,23 @@ export async function login(req: Request, res: Response) {
     .status(200)
     .json({ success: true, user: userDataWithoutPassword, token: accessToken })
 }
+
+export async function getMe(req: Request, res: Response) {
+  const userId = req.userId
+
+  if (userId === undefined) {
+    throw new AppError(401, 'UNAUTHORIZED', 'Authentication is required')
+  }
+
+  const queryResult = await authService.getUser(userId)
+
+  if (queryResult.rowCount === 0) {
+    throw new AppError(
+      404,
+      'USER_NOT_FOUND',
+      `User with ID ${userId} is not found`,
+    )
+  }
+
+  return res.status(200).json({ success: true, data: queryResult.rows[0] })
+}

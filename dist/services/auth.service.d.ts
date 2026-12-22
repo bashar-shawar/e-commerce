@@ -10,4 +10,5 @@ export declare function loginUser(email: string, password: string): Promise<{
     };
     accessToken: string;
 }>;
+export declare function getUser(userId: number): Promise<import("pg").QueryResult<any>>;
 //# sourceMappingURL=auth.service.d.ts.map
