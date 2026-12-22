@@ -32,3 +32,32 @@ export async function register(req: Request, res: Response) {
 
   return res.status(201).json({ success: true, user: user, token: accessToken })
 }
+
+export async function login(req: Request, res: Response) {
+  const loginParseResult = authSchema.loginSchema.safeParse(req.body)
+
+  if (!loginParseResult.success) {
+    const details = loginParseResult.error.issues.map((issue) => ({
+      field: issue.path.join('.'),
+      message: issue.message,
+    }))
+
+    throw new AppError(
+      400,
+      'VALIDATION_ERROR',
+      'Invalid login credentials',
+      details,
+    )
+  }
+
+  const { email, password } = loginParseResult.data
+
+  const { userDataWithoutPassword, accessToken } = await authService.loginUser(
+    email,
+    password,
+  )
+
+  return res
+    .status(200)
+    .json({ success: true, user: userDataWithoutPassword, token: accessToken })
+}

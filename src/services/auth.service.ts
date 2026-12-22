@@ -50,3 +50,34 @@ export async function registerNewUser(
 
   return { user, accessToken }
 }
+
+export async function loginUser(email: string, password: string) {
+  const queryResult = await pool.query(
+    `SELECT id, name, email, password_hash FROM users WHERE email = $1`,
+    [email],
+  )
+
+  if (queryResult.rowCount === 0) {
+    throw new AppError(401, 'UNAUTHORIZED_USER', 'Invalid email or password')
+  }
+
+  const user = queryResult.rows[0]
+
+  const validPassword = await bcrypt.compare(password, user.password_hash)
+
+  if (!validPassword) {
+    throw new AppError(401, 'UNAUTHORIZED_USER', 'Invalid email or password')
+  }
+
+  const accessToken = jwt.sign({ userId: user.id }, env.JWT_SECRET, {
+    expiresIn: env.JWT_EXPIRES_IN,
+  })
+
+  const userDataWithoutPassword = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+  }
+
+  return { userDataWithoutPassword, accessToken }
+}
