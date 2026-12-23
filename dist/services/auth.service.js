@@ -7,7 +7,7 @@ export async function registerNewUser(name, email, password) {
     let queryResult;
     try {
         const passwordHash = await bcrypt.hash(password, env.BCRYPT_ROUNDS);
-        queryResult = await pool.query(`INSERT INTO users(name, email, password_hash, created_at) VALUES ($1, $2, $3, NOW()) RETURNING id, name, email`, [name, email, passwordHash]);
+        queryResult = await pool.query(`INSERT INTO users(name, email, password_hash, created_at) VALUES ($1, $2, $3, NOW()) RETURNING id, name, email, role`, [name, email, passwordHash]);
     }
     catch (error) {
         if (typeof error === 'object' &&
@@ -24,13 +24,13 @@ export async function registerNewUser(name, email, password) {
     if (!user) {
         throw new AppError(500, 'USER_CREATION_FAILED', 'Could not create the user');
     }
-    const accessToken = jwt.sign({ userId: user.id }, env.JWT_SECRET, {
+    const accessToken = jwt.sign({ userId: user.id, userRole: user.role }, env.JWT_SECRET, {
         expiresIn: env.JWT_EXPIRES_IN,
     });
     return { user, accessToken };
 }
 export async function loginUser(email, password) {
-    const queryResult = await pool.query(`SELECT id, name, email, password_hash FROM users WHERE email = $1`, [email]);
+    const queryResult = await pool.query(`SELECT id, name, email, password_hash, role FROM users WHERE email = $1`, [email]);
     if (queryResult.rowCount === 0) {
         throw new AppError(401, 'UNAUTHORIZED_USER', 'Invalid email or password');
     }
@@ -39,17 +39,18 @@ export async function loginUser(email, password) {
     if (!validPassword) {
         throw new AppError(401, 'UNAUTHORIZED_USER', 'Invalid email or password');
     }
-    const accessToken = jwt.sign({ userId: user.id }, env.JWT_SECRET, {
+    const accessToken = jwt.sign({ userId: user.id, userRole: user.role }, env.JWT_SECRET, {
         expiresIn: env.JWT_EXPIRES_IN,
     });
     const userDataWithoutPassword = {
         id: user.id,
         name: user.name,
         email: user.email,
+        role: user.role,
     };
     return { userDataWithoutPassword, accessToken };
 }
 export async function getUser(userId) {
-    return pool.query('SELECT id, name, email, created_at FROM users WHERE id = $1', [userId]);
+    return pool.query('SELECT id, name, email, role, created_at FROM users WHERE id = $1', [userId]);
 }
 //# sourceMappingURL=auth.service.js.map

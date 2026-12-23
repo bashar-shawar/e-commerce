@@ -27,12 +27,14 @@ export function authenticateJWT(
   if (
     typeof decoded === 'string' ||
     typeof decoded.userId !== 'number' ||
-    !Number.isInteger(decoded.userId)
+    !Number.isInteger(decoded.userId) ||
+    (decoded.userRole !== 'customer' && decoded.userRole !== 'admin')
   ) {
     throw new AppError(401, 'INVALID_TOKEN', 'Invalid token payload')
   }
 
   req.userId = decoded.userId
+  req.userRole = decoded.userRole
 
   next()
 }

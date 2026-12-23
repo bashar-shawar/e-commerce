@@ -3,10 +3,12 @@ CREATE TABLE IF NOT EXISTS users (
   name             VARCHAR(150)           NOT NULL,
   email            VARCHAR(255)           NOT NULL,
   password_hash    VARCHAR(255)           NOT NULL,
+  role             VARCHAR(100)           NOT NULL DEFAULT 'customer',
   created_at       TIMESTAMPTZ            NOT NULL DEFAULT NOW(),
 
   CONSTRAINT pk_users PRIMARY KEY (id),
-  CONSTRAINT uq_users_email UNIQUE (email)
+  CONSTRAINT uq_users_email UNIQUE (email),
+  CONSTRAINT ck_users_role CHECK (role IN ('customer', 'admin'))
 );
 
 CREATE TABLE IF NOT EXISTS products (

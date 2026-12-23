@@ -7,6 +7,7 @@ export declare function loginUser(email: string, password: string): Promise<{
         id: any;
         name: any;
         email: any;
+        role: any;
     };
     accessToken: string;
 }>;

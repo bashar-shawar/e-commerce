@@ -16,7 +16,7 @@ export async function registerNewUser(
     const passwordHash = await bcrypt.hash(password, env.BCRYPT_ROUNDS)
 
     queryResult = await pool.query(
-      `INSERT INTO users(name, email, password_hash, created_at) VALUES ($1, $2, $3, NOW()) RETURNING id, name, email`,
+      `INSERT INTO users(name, email, password_hash, created_at) VALUES ($1, $2, $3, NOW()) RETURNING id, name, email, role`,
       [name, email, passwordHash],
     )
   } catch (error) {
@@ -44,16 +44,20 @@ export async function registerNewUser(
     throw new AppError(500, 'USER_CREATION_FAILED', 'Could not create the user')
   }
 
-  const accessToken = jwt.sign({ userId: user.id }, env.JWT_SECRET, {
-    expiresIn: env.JWT_EXPIRES_IN,
-  })
+  const accessToken = jwt.sign(
+    { userId: user.id, userRole: user.role },
+    env.JWT_SECRET,
+    {
+      expiresIn: env.JWT_EXPIRES_IN,
+    },
+  )
 
   return { user, accessToken }
 }
 
 export async function loginUser(email: string, password: string) {
   const queryResult = await pool.query(
-    `SELECT id, name, email, password_hash FROM users WHERE email = $1`,
+    `SELECT id, name, email, password_hash, role FROM users WHERE email = $1`,
     [email],
   )
 
@@ -69,14 +73,19 @@ export async function loginUser(email: string, password: string) {
     throw new AppError(401, 'UNAUTHORIZED_USER', 'Invalid email or password')
   }
 
-  const accessToken = jwt.sign({ userId: user.id }, env.JWT_SECRET, {
-    expiresIn: env.JWT_EXPIRES_IN,
-  })
+  const accessToken = jwt.sign(
+    { userId: user.id, userRole: user.role },
+    env.JWT_SECRET,
+    {
+      expiresIn: env.JWT_EXPIRES_IN,
+    },
+  )
 
   const userDataWithoutPassword = {
     id: user.id,
     name: user.name,
     email: user.email,
+    role: user.role,
   }
 
   return { userDataWithoutPassword, accessToken }
@@ -84,7 +93,7 @@ export async function loginUser(email: string, password: string) {
 
 export async function getUser(userId: number) {
   return pool.query(
-    'SELECT id, name, email, created_at FROM users WHERE id = $1',
+    'SELECT id, name, email, role, created_at FROM users WHERE id = $1',
     [userId],
   )
 }
