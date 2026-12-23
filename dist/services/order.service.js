@@ -77,4 +77,21 @@ export async function getAllUserOrders(userId) {
     ORDER BY o.created_at DESC, o.id DESC, oi.id ASC
     `, [userId]);
 }
+export async function getOrderById(userId, orderId) {
+    return await pool.query(`
+    SELECT 
+      o.id AS order_id,
+      o.total_price,
+      o.status,
+      o.created_at,
+      oi.id AS item_id,
+      oi.product_name,
+      oi.unit_price,
+      oi.quantity
+    FROM orders o
+    INNER JOIN order_items oi ON oi.order_id = o.id
+    WHERE o.user_id = $1 AND o.id = $2
+    ORDER BY o.created_at DESC, o.id DESC, oi.id ASC
+    `, [userId, orderId]);
+}
 //# sourceMappingURL=order.service.js.map

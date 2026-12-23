@@ -6,5 +6,6 @@ const router = express.Router()
 
 router.post('/', authenticateJWT, orderController.createNewOrder)
 router.get('/', authenticateJWT, orderController.getAllUserOrders)
+router.get('/:id', authenticateJWT, orderController.getOrderById)
 
 export default router
