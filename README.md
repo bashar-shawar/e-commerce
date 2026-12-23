@@ -276,6 +276,70 @@ Requires a valid JWT. The `id` path parameter is the cart item's ID. Returns `20
 
 Requires a valid JWT. Removes all items from the authenticated user's cart and returns `204 No Content`. The response is also `204` if the cart was already empty.
 
+### Create an order from the current user's cart
+
+`POST /api/orders`
+
+Requires a valid JWT. Creates an order using all items in the authenticated user's cart, records each item's name and price at the time of purchase, decreases product stock, and clears the cart. These changes are committed together in a database transaction.
+
+No request body is required. Returns `201 Created` with the created order:
+
+```json
+{
+  "success": true,
+  "message": "Order created successfully",
+  "order": {
+    "id": 12,
+    "user_id": 1,
+    "total_price": "59.98",
+    "status": "pending",
+    "created_at": "2026-12-23T10:00:00.000Z"
+  }
+}
+```
+
+An empty cart returns `400 EMPTY_CART`. If the cart contains more of a product than is available, the request returns `400 INSUFFICIENT_STOCK` and the order is not created.
+
+### List the current user's orders
+
+`GET /api/orders`
+
+Requires a valid JWT. Returns `200 OK` with the authenticated user's orders and their items. The response is a flat array: each row represents one order item, so order fields repeat when an order contains multiple items. Results are ordered newest order first, then by item ID.
+
+```json
+{
+  "success": true,
+  "orders": [
+    {
+      "order_id": 12,
+      "total_price": "59.98",
+      "status": "pending",
+      "created_at": "2026-12-23T10:00:00.000Z",
+      "item_id": 31,
+      "product_name": "Book",
+      "unit_price": "19.99",
+      "quantity": 2
+    },
+    {
+      "order_id": 12,
+      "total_price": "59.98",
+      "status": "pending",
+      "created_at": "2026-12-23T10:00:00.000Z",
+      "item_id": 32,
+      "product_name": "Pen",
+      "unit_price": "10.00",
+      "quantity": 2
+    }
+  ]
+}
+```
+
+### Get one of the current user's orders
+
+`GET /api/orders/:id`
+
+Requires a valid JWT. The `id` path parameter must be a positive integer. Returns `200 OK` with the order's item rows in the same flat format used by `GET /api/orders`, wrapped in the `orders` array. An invalid ID returns `400 INVALID_ORDER_ID`; an order that does not exist or does not belong to the authenticated user returns `404 ORDER_NOT_FOUND`.
+
 ## Error responses
 
 Application errors use this shape:
