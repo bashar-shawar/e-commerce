@@ -5,5 +5,6 @@ import { authenticateJWT } from '../middlewares/authenticateJWT.js'
 const router = express.Router()
 
 router.post('/', authenticateJWT, orderController.createNewOrder)
+router.get('/', authenticateJWT, orderController.getAllUserOrders)
 
 export default router

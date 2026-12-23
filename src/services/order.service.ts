@@ -51,10 +51,16 @@ export async function createNewOrder(userId: number) {
     for (let item of cartItems.rows) {
       await client.query(
         `
-        INSERT INTO order_items (order_id, product_id, quantity, unit_price)
-        VALUES ($1, $2, $3, $4)
+        INSERT INTO order_items (order_id, product_id, quantity, product_name, unit_price)
+        VALUES ($1, $2, $3, $4, $5)
         `,
-        [newOrder.rows[0].id, item.product_id, item.quantity, item.price],
+        [
+          newOrder.rows[0].id,
+          item.product_id,
+          item.quantity,
+          item.name,
+          item.price,
+        ],
       )
     }
 
@@ -88,4 +94,25 @@ export async function createNewOrder(userId: number) {
   } finally {
     client.release()
   }
+}
+
+export async function getAllUserOrders(userId: number) {
+  return await pool.query(
+    `
+    SELECT 
+      o.id AS order_id,
+      o.total_price,
+      o.status,
+      o.created_at,
+      oi.id AS item_id,
+      oi.product_name,
+      oi.unit_price,
+      oi.quantity
+    FROM orders o
+    INNER JOIN order_items oi ON oi.order_id = o.id
+    WHERE o.user_id = $1 
+    ORDER BY o.created_at DESC, o.id DESC, oi.id ASC
+    `,
+    [userId],
+  )
 }

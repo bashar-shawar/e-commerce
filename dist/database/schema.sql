@@ -54,6 +54,7 @@ CREATE TABLE IF NOT EXISTS order_items (
   order_id         INT                    NOT NULL,
   product_id       INT                    NOT NULL,
   quantity         INT                    NOT NULL,
+  product_name     VARCHAR(255)           NOT NULL,
   unit_price       NUMERIC(10, 2)         NOT NULL,
 
   CONSTRAINT pk_order_items PRIMARY KEY (id),
