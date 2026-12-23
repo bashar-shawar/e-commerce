@@ -94,4 +94,12 @@ export async function getOrderById(userId, orderId) {
     ORDER BY o.created_at DESC, o.id DESC, oi.id ASC
     `, [userId, orderId]);
 }
+export async function editOrderStatus(orderId, newStatus) {
+    return await pool.query(`
+    UPDATE orders 
+    SET status = $1 
+    WHERE id = $2
+    RETURNING id, user_id, total_price, status
+    `, [newStatus, orderId]);
+}
 //# sourceMappingURL=order.service.js.map

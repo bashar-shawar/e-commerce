@@ -1,5 +1,6 @@
 import pool from '../database/pool.js'
 import { AppError } from '../errors/app-error.js'
+import type { OrderStatus } from '../schemas/order.schema.js'
 
 export async function createNewOrder(userId: number) {
   const client = await pool.connect()
@@ -135,5 +136,17 @@ export async function getOrderById(userId: number, orderId: number) {
     ORDER BY o.created_at DESC, o.id DESC, oi.id ASC
     `,
     [userId, orderId],
+  )
+}
+
+export async function editOrderStatus(orderId: number, newStatus: OrderStatus) {
+  return await pool.query(
+    `
+    UPDATE orders 
+    SET status = $1 
+    WHERE id = $2
+    RETURNING id, user_id, total_price, status
+    `,
+    [newStatus, orderId],
   )
 }

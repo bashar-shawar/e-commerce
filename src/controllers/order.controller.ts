@@ -44,7 +44,7 @@ export async function getOrderById(req: Request, res: Response) {
   const parseResult = orderSchema.orderIdSchema.safeParse(req.params.id)
 
   if (!parseResult.success) {
-    throw new AppError(400, 'INVALID_ORDER_ID', 'Invalid order id')
+    throw new AppError(400, 'VALIDATION_ERROR', 'Invalid order id')
   }
 
   const orderId = parseResult.data
@@ -59,4 +59,38 @@ export async function getOrderById(req: Request, res: Response) {
     success: true,
     orders: order.rows,
   })
+}
+
+export async function editOrderStatus(req: Request, res: Response) {
+  const orderIdSchemaParseResult = orderSchema.orderIdSchema.safeParse(
+    req.params.id,
+  )
+
+  if (!orderIdSchemaParseResult.success) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Invalid order ID')
+  }
+
+  const orderId = orderIdSchemaParseResult.data
+
+  const statusSchemaParseResult = orderSchema.editStatusSchema.safeParse(
+    req.body,
+  )
+
+  if (!statusSchemaParseResult.success) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Invalid status')
+  }
+
+  const newStatus = statusSchemaParseResult.data.status
+
+  const queryResult = await orderService.editOrderStatus(orderId, newStatus)
+
+  if (queryResult.rowCount === 0) {
+    throw new AppError(
+      404,
+      'ORDER_NOT_FOUND',
+      `Order with ID ${orderId} is not found`,
+    )
+  }
+
+  return res.status(200).json({ success: true, order: queryResult.rows[0] })
 }

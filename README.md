@@ -340,6 +340,34 @@ Requires a valid JWT. Returns `200 OK` with the authenticated user's orders and 
 
 Requires a valid JWT. The `id` path parameter must be a positive integer. Returns `200 OK` with the order's item rows in the same flat format used by `GET /api/orders`, wrapped in the `orders` array. An invalid ID returns `400 INVALID_ORDER_ID`; an order that does not exist or does not belong to the authenticated user returns `404 ORDER_NOT_FOUND`.
 
+### Update an order's status
+
+`PATCH /api/orders/:id/status`
+
+Requires a valid JWT for an admin user. The `id` path parameter must be a positive integer. Send the new status in the request body:
+
+```json
+{
+  "status": "processing"
+}
+```
+
+Allowed statuses are `pending`, `processing`, `shipped`, `delivered`, and `cancelled`. Returns `200 OK` with the updated order:
+
+```json
+{
+  "success": true,
+  "order": {
+    "id": 12,
+    "user_id": 1,
+    "total_price": "59.98",
+    "status": "processing"
+  }
+}
+```
+
+An invalid order ID or status returns `400 VALIDATION_ERROR`. A nonexistent order returns `404 ORDER_NOT_FOUND`. A missing or invalid JWT returns `401`; a valid token without the admin role returns `403 FORBIDDEN`.
+
 ## Error responses
 
 Application errors use this shape:
